@@ -9,7 +9,7 @@ import {
   ArrowUpRight, ArrowDownRight, Menu, X, Database, FlaskConical,
   Clock3, AlertTriangle, CheckCircle2, XCircle
 } from "lucide-react";
-
+import StockAutocomplete from "./components/stock-autocomplete";
 const API =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
 
@@ -131,6 +131,7 @@ export default function Home() {
   const [screenData, setScreenData] = useState<AnyRecord | null>(null);
   const [analysisData, setAnalysisData] = useState<AnyRecord | null>(null);
   const [analysisSymbol, setAnalysisSymbol] = useState("RELIANCE.NS");
+  const [analysisQuery, setAnalysisQuery] = useState("");
 
   const [loadingScreen, setLoadingScreen] = useState(false);
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
@@ -582,7 +583,12 @@ export default function Home() {
             <div className="space-y-6">
               <Card title="Instrument research" subtitle="Analyse any supported NSE ticker">
                 <div className="flex flex-col gap-3 sm:flex-row">
-                  <input value={analysisSymbol} onChange={(e) => setAnalysisSymbol(e.target.value.toUpperCase())} onKeyDown={(e) => e.key === "Enter" && runAnalysis()} placeholder="Example: RELIANCE.NS" className="flex-1 rounded-lg border border-[#DCE8E1] px-4 py-3 text-sm" />
+                  <StockAutocomplete
+  value={analysisQuery}
+  onChange={setAnalysisQuery}
+  onSelect={setAnalysisSymbol}
+  placeholder="Search company name or NSE symbol..."
+/>
                   <button onClick={() => runAnalysis()} disabled={loadingAnalysis} className="rounded-lg bg-[#102A27] px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">
                     {loadingAnalysis ? "Analysing…" : "Run analysis"}
                   </button>
@@ -739,7 +745,12 @@ export default function Home() {
             <div className="space-y-6">
               <Card title="Research a trade idea" subtitle="Run a fresh analysis and inspect the decision engine's proposal">
                 <div className="flex flex-col gap-3 sm:flex-row">
-                  <input value={analysisSymbol} onChange={(e) => setAnalysisSymbol(e.target.value.toUpperCase())} placeholder="Enter NSE symbol, e.g. RELIANCE.NS" className="flex-1 rounded-lg border border-[#DCE8E1] px-4 py-3 text-sm" />
+                  <StockAutocomplete
+  value={analysisQuery}
+  onChange={setAnalysisQuery}
+  onSelect={setAnalysisSymbol}
+  placeholder="Search company name or NSE symbol..."
+/>
                   <button onClick={() => runAnalysis()} disabled={loadingAnalysis} className="rounded-lg bg-[#102A27] px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">
                     {loadingAnalysis ? "Researching…" : "Generate research"}
                   </button>
