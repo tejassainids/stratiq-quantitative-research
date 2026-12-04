@@ -335,7 +335,7 @@ export default function ScreenerPage() {
     data?.candidates?.[0]?.context?.analysis_timestamp;
 
   return (
-    <div className="flex min-h-screen bg-[#f7f8fa]">
+    <div className="flex min-h-screen bg-[#F5F8F6]">
       {/* Sidebar */}
       <aside className="hidden w-[250px] shrink-0 flex-col border-r border-gray-200 bg-white lg:flex">
         <Link

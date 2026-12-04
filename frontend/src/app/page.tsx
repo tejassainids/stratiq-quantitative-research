@@ -257,7 +257,7 @@ export default function Home() {
   }[screen];
 
   return (
-    <div className="min-h-screen bg-[#f5f7fa] text-slate-800">
+    <div className="min-h-screen bg-[#F5F8F6] text-slate-800">
       {mobileOpen && (
         <button
           className="fixed inset-0 z-30 bg-slate-950/30 lg:hidden"
@@ -292,7 +292,7 @@ export default function Home() {
                 onClick={() => navigate(label)}
                 className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm transition ${
                   screen === label
-                    ? "bg-blue-50 font-semibold text-blue-700"
+                    ? "bg-emerald-50 font-semibold text-emerald-800"
                     : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
                 }`}
               >
@@ -410,7 +410,7 @@ export default function Home() {
                           {candidates.slice(0, 8).map((item) => (
                             <tr key={item.symbol} className="border-t border-slate-100">
                               <td className="py-3 font-semibold text-slate-800">
-                                <button onClick={() => openStock(item.symbol)} className="hover:text-blue-700">
+                                <button onClick={() => openStock(item.symbol)} className="hover:text-emerald-800">
                                   {titleSymbol(item.symbol)}
                                 </button>
                               </td>
@@ -433,7 +433,7 @@ export default function Home() {
                   <div className="space-y-4">
                     <label className="block text-xs font-medium text-slate-600">
                       Trading style
-                      <select value={style} onChange={(e) => setStyle(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-400">
+                      <select value={style} onChange={(e) => setStyle(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500">
                         <option value="swing">Swing</option>
                         <option value="intraday">Intraday</option>
                         <option value="positional">Positional</option>
@@ -441,7 +441,7 @@ export default function Home() {
                     </label>
                     <label className="block text-xs font-medium text-slate-600">
                       Research capital (₹)
-                      <input value={capital} onChange={(e) => setCapital(e.target.value)} type="number" min="1" className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-400" />
+                      <input value={capital} onChange={(e) => setCapital(e.target.value)} type="number" min="1" className="mt-2 w-full rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
                     </label>
                     <button onClick={runScreening} disabled={loadingScreen} className="w-full rounded-lg bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-slate-700 disabled:opacity-50">
                       {loadingScreen ? "Screening…" : "Run quantitative screen"}
@@ -470,7 +470,7 @@ export default function Home() {
                 <div className="grid gap-4 lg:grid-cols-2">
                   <label className="text-xs font-medium text-slate-600">
                     NSE symbols
-                    <textarea value={symbols} onChange={(e) => setSymbols(e.target.value)} rows={3} className="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-blue-400" placeholder="RELIANCE.NS, TCS.NS, INFY.NS" />
+                    <textarea value={symbols} onChange={(e) => setSymbols(e.target.value)} rows={3} className="mt-2 w-full rounded-lg border border-slate-200 p-3 text-sm outline-none focus:border-emerald-500" placeholder="RELIANCE.NS, TCS.NS, INFY.NS" />
                   </label>
                   <div className="space-y-4">
                     <label className="block text-xs font-medium text-slate-600">
@@ -494,7 +494,7 @@ export default function Home() {
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <button onClick={runScreening} disabled={loadingScreen} className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-50">
+                  <button onClick={runScreening} disabled={loadingScreen} className="rounded-lg bg-[#102A27] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1B443D] disabled:opacity-50">
                     {loadingScreen ? "Screening…" : "Run screener"}
                   </button>
                   <button onClick={() => { setSymbols(defaultSymbols.join(", ")); setMinScore("0"); setSearch(""); setDirectionFilter("all"); }} className="rounded-lg border border-slate-200 px-5 py-2.5 text-sm text-slate-600 hover:bg-slate-50">
@@ -550,7 +550,7 @@ export default function Home() {
                                 <td className="py-3">{number(idea.liquidity?.relative_volume ?? ctx.liquidity?.relative_volume)}x</td>
                                 <td className="py-3"><Status good={idea.direction === "bullish"}>{idea.direction || "—"}</Status></td>
                                 <td className="py-3">
-                                  <button onClick={() => openStock(item.symbol)} className="font-semibold text-blue-700 hover:underline">Analyse</button>
+                                  <button onClick={() => openStock(item.symbol)} className="font-semibold text-emerald-800 hover:underline">Analyse</button>
                                 </td>
                               </tr>
                             );
@@ -583,7 +583,7 @@ export default function Home() {
               <Card title="Instrument research" subtitle="Analyse any supported NSE ticker">
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <input value={analysisSymbol} onChange={(e) => setAnalysisSymbol(e.target.value.toUpperCase())} onKeyDown={(e) => e.key === "Enter" && runAnalysis()} placeholder="Example: RELIANCE.NS" className="flex-1 rounded-lg border border-slate-200 px-4 py-3 text-sm" />
-                  <button onClick={() => runAnalysis()} disabled={loadingAnalysis} className="rounded-lg bg-blue-700 px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">
+                  <button onClick={() => runAnalysis()} disabled={loadingAnalysis} className="rounded-lg bg-[#102A27] px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">
                     {loadingAnalysis ? "Analysing…" : "Run analysis"}
                   </button>
                 </div>
