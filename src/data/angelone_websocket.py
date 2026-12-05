@@ -9,12 +9,16 @@ market-data only; it does not place or modify orders.
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 from datetime import datetime, timezone
 from typing import Callable, Optional
 
 from SmartApi.smartWebSocketV2 import SmartWebSocketV2
+
+
+logger = logging.getLogger("stratiq.angelone_websocket")
 
 
 # Angel One exchange type for NSE cash market (per SmartWebSocketV2 SDK).
@@ -117,11 +121,13 @@ class AngelOneWebSocket:
     def _on_open(self, wsapp) -> None:
         self._connected.set()
         self._closed.clear()
+        logger.info("Angel One WebSocket upstream connection opened.")
 
     def _on_data(self, wsapp, data: dict) -> None:
         try:
             tick = self._normalize_tick(data)
         except Exception:
+            logger.warning("Failed to parse incoming WebSocket tick.")
             return
 
         token = tick.get("token")
@@ -156,14 +162,16 @@ class AngelOneWebSocket:
                     self._on_tick(tick_copies[symbol])
                 except Exception:
                     # Never let a user callback break the receive path.
-                    pass
+                    logger.warning("User on_tick callback raised an exception.")
 
     def _on_close(self, wsapp) -> None:
         self._connected.clear()
         self._closed.set()
+        logger.warning("Angel One WebSocket upstream connection closed.")
 
     def _on_error(self, *args, **kwargs) -> None:
         self._connected.clear()
+        logger.error("Angel One WebSocket upstream connection error.")
 
     def _on_control_message(self, wsapp, message: dict) -> None:
         # Heartbeats and control messages are handled by the SDK internally.
@@ -245,9 +253,14 @@ class AngelOneWebSocket:
             self._connect_thread.start()
 
         if not self._connected.wait(timeout=wait_timeout):
+            logger.error(
+                "Angel One WebSocket upstream connection did not open "
+                "within %s seconds.", wait_timeout
+            )
             raise AngelOneWebSocketError(
                 "WebSocket connection did not open within the timeout."
             )
+        logger.info("Angel One WebSocket upstream connection established.")
 
     def close(self, wait_timeout: float = 5.0) -> None:
         """Close the WebSocket connection and stop the background thread."""
@@ -266,6 +279,8 @@ class AngelOneWebSocket:
 
         if thread is not None and thread.is_alive():
             thread.join(timeout=wait_timeout)
+
+        logger.info("Angel One WebSocket upstream connection closed cleanly.")
 
     def is_connected(self) -> bool:
         """Return True if the WebSocket is currently connected."""

@@ -8,13 +8,13 @@ import {
   ShieldCheck, SlidersHorizontal, TrendingUp, Wallet, RefreshCw,
   ArrowUpRight, ArrowDownRight, Menu, X, Database, FlaskConical,
   Clock3, AlertTriangle, CheckCircle2, XCircle
-} from "lucide-react";
-import StockAutocomplete from "./components/stock-autocomplete";
+} from "lucide-react";import StockAutocomplete from "./components/stock-autocomplete";
 import { useLiveMarket } from "@/hooks/useLiveMarket";
 const API =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
 
 type Screen =
+  | "Home"
   | "Dashboard"
   | "Stock Screener"
   | "Stock Analysis"
@@ -25,6 +25,7 @@ type Screen =
 type AnyRecord = Record<string, any>;
 
 const navigation: { label: Screen; icon: any }[] = [
+  { label: "Home", icon: LayoutDashboard },
   { label: "Dashboard", icon: LayoutDashboard },
   { label: "Stock Screener", icon: SlidersHorizontal },
   { label: "Stock Analysis", icon: BarChart3 },
@@ -65,11 +66,11 @@ function Card({
   className?: string;
 }) {
   return (
-    <section className={`rounded-xl border border-[#DCE8E1] bg-white ${className}`}>
+    <section className={`rounded-xl border border-border-subtle bg-surface-card ${className}`}>
       <div className="flex items-center justify-between border-b border-[#E8F0EB] px-5 py-4">
         <div>
-          <h2 className="text-sm font-semibold text-[#1E352F]">{title}</h2>
-          {subtitle && <p className="mt-1 text-xs text-[#8BA79B]">{subtitle}</p>}
+          <h2 className="text-sm font-semibold text-on-surface">{title}</h2>
+          {subtitle && <p className="mt-1 text-xs text-muted-text">{subtitle}</p>}
         </div>
       </div>
       <div className="p-5">{children}</div>
@@ -83,13 +84,13 @@ function Metric({
   label: string; value: string; note?: string; icon?: any;
 }) {
   return (
-    <div className="rounded-xl border border-[#DCE8E1] bg-white p-5">
+    <div className="rounded-xl border border-border-subtle bg-surface-card p-5">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-[#71877C]">{label}</span>
-        {Icon && <Icon size={17} className="text-[#8BA79B]" />}
+        <span className="text-xs font-medium text-muted-text">{label}</span>
+        {Icon && <Icon size={17} className="text-muted-text" />}
       </div>
-      <div className="mt-3 text-2xl font-semibold tracking-tight text-[#142C2A]">{value}</div>
-      {note && <div className="mt-2 text-xs text-[#8BA79B]">{note}</div>}
+      <div className="mt-3 text-2xl font-semibold tracking-tight text-on-surface">{value}</div>
+      {note && <div className="mt-2 text-xs text-muted-text">{note}</div>}
     </div>
   );
 }
@@ -99,7 +100,7 @@ function Status({ children, good = false }: {
 }) {
   return (
     <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-      good ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
+      good ? "bg-bg-profit-bg text-on-bg-profit-bg" : "bg-loss-bg text-on-loss-bg"
     }`}>
       {children}
     </span>
@@ -110,16 +111,16 @@ function EmptyState({ title, description }: {
   title: string; description: string;
 }) {
   return (
-    <div className="flex min-h-52 flex-col items-center justify-center rounded-lg border border-dashed border-[#DCE8E1] px-6 text-center">
-      <Database size={25} className="mb-3 text-[#B5C8BE]" />
+    <div className="flex min-h-52 flex-col items-center justify-center rounded-lg border border-dashed border-border-subtle px-6 text-center">
+      <Database size={25} className="mb-3 text-muted-text" />
       <p className="text-sm font-semibold text-[#36534A]">{title}</p>
-      <p className="mt-2 max-w-md text-xs leading-5 text-[#8BA79B]">{description}</p>
+      <p className="mt-2 max-w-md text-xs leading-5 text-muted-text">{description}</p>
     </div>
   );
 }
 
 export default function Home() {
-  const [screen, setScreen] = useState<Screen>("Dashboard");
+  const [screen, setScreen] = useState<Screen>("Home");
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const [symbols, setSymbols] = useState(defaultSymbols.join(", "));
@@ -259,6 +260,7 @@ export default function Home() {
   };
 
   const heading = {
+    "Home": "Market & Research Overview",
     "Dashboard": "Market & Research Overview",
     "Stock Screener": "NSE Quantitative Screener",
     "Stock Analysis": "Deep Quantitative Analysis",
@@ -268,22 +270,22 @@ export default function Home() {
   }[screen];
 
   return (
-    <div className="min-h-screen bg-[#F5F8F6] text-[#1E352F]">
+    <div className="min-h-screen bg-surface text-on-surface">
       {mobileOpen && (
         <button
-          className="fixed inset-0 z-30 bg-slate-950/30 lg:hidden"
+          className="fixed inset-0 z-30 bg-surface/10 lg:hidden"
           onClick={() => setMobileOpen(false)}
           aria-label="Close navigation"
         />
       )}
 
-      <aside className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-[#DCE8E1] bg-white transition-transform lg:translate-x-0 ${
+      <aside className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border-subtle bg-surface-card transition-transform lg:translate-x-0 ${
         mobileOpen ? "translate-x-0" : "-translate-x-full"
       }`}>
         <div className="flex h-20 items-center justify-between border-b border-[#E8F0EB] px-6">
           <div>
-            <div className="text-2xl font-bold tracking-[0.16em] text-[#142C2A]">STRATIQ</div>
-            <div className="mt-0.5 text-[9px] font-semibold tracking-[0.2em] text-[#8BA79B]">
+            <div className="text-2xl font-bold tracking-[0.16em] text-on-surface">STRATIQ</div>
+            <div className="mt-0.5 text-[9px] font-semibold tracking-[0.2em] text-muted-text">
               NSE RESEARCH TERMINAL
             </div>
           </div>
@@ -293,7 +295,7 @@ export default function Home() {
         </div>
 
         <div className="px-4 pt-7">
-          <p className="mb-3 px-3 text-[10px] font-semibold tracking-[0.16em] text-[#8BA79B]">
+          <p className="mb-3 px-3 text-[10px] font-semibold tracking-[0.16em] text-muted-text">
             WORKSPACE
           </p>
           <nav className="space-y-1">
@@ -303,8 +305,8 @@ export default function Home() {
                 onClick={() => navigate(label)}
                 className={`flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm transition ${
                   screen === label
-                    ? "bg-emerald-50 font-semibold text-emerald-800"
-                    : "text-[#71877C] hover:bg-[#F5F8F6] hover:text-[#1E352F]"
+                    ? "bg-surface-card font-semibold text-on-surface-card"
+                    : "text-muted-text hover:bg-surface hover:text-on-surface"
                 }`}
               >
                 <Icon size={17} />
@@ -316,59 +318,60 @@ export default function Home() {
         </div>
 
         <div className="mt-auto border-t border-[#E8F0EB] p-5">
-          <div className="flex items-center gap-2 text-xs text-[#71877C]">
+          <div className="flex items-center gap-2 text-xs text-muted-text">
             <span className={`h-2 w-2 rounded-full ${
-              apiStatus === "online" ? "bg-emerald-500" :
-              apiStatus === "offline" ? "bg-red-500" : "bg-amber-400"
+              apiStatus === "online" ? "bg-profit" :
+              apiStatus === "offline" ? "bg-loss" : "bg-warning"
             }`} />
-            API {apiStatus === "online" ? "Connected" :
-              apiStatus === "offline" ? "Disconnected" : "Checking"}
+            API {apiStatus === "online" ? <span className="text-on-profit">Connected</span> :
+              apiStatus === "offline" ? <span className="text-on-loss">Disconnected</span> :
+              <span className="text-on-warning">Checking</span>}
           </div>
-          <div className="mt-1 flex items-center gap-2 text-xs text-[#71877C]">
+          <div className="mt-1 flex items-center gap-2 text-xs text-muted-text">
             <span className={`h-2 w-2 rounded-full ${
-              liveStatus === "connected" ? "bg-emerald-500" :
-              liveStatus === "stale" ? "bg-amber-400" :
-              liveStatus === "connecting" ? "bg-amber-400" : "bg-red-500"
+              liveStatus === "connected" ? "bg-profit" :
+              liveStatus === "stale" ? "bg-loss" :
+              liveStatus === "connecting" ? "bg-warning" : "bg-loss"
             }`} />
             Live Feed {liveStatus === "connected" ? "Connected" :
               liveStatus === "stale" ? "Stale (no ticks)" :
               liveStatus === "connecting" ? "Connecting…" : "Disconnected"}
           </div>
-          <div className="mt-3 text-[11px] text-[#8BA79B]">
+          <div className="mt-3 text-[11px] text-muted-text">
             Research Only · No Execution
           </div>
-          <div className="mt-1 text-[10px] text-[#B5C8BE]">
+          <div className="mt-1 text-[10px] text-muted-text">
             Measure. Model. Decide.
           </div>
         </div>
       </aside>
 
       <main className="min-h-screen lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-[#DCE8E1] bg-white/95 px-5 backdrop-blur md:px-8">
+        <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-border-subtle bg-surface-card/95 px-5 backdrop-blur md:px-8">
           <div className="flex items-center gap-3">
             <button className="lg:hidden" onClick={() => setMobileOpen(true)}>
               <Menu size={21} />
             </button>
             <div>
-              <h1 className="text-lg font-semibold tracking-tight text-[#142C2A]">{heading}</h1>
-              <p className="mt-1 text-[11px] text-[#8BA79B]">
+              <h1 className="text-lg font-semibold tracking-tight text-on-surface">{heading}</h1>
+              <p className="mt-1 text-[11px] text-muted-text">
                 STRATIQ / Research / {screen}
               </p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <span className="hidden text-xs text-[#8BA79B] sm:block">NSE Research</span>
+            <span className="hidden text-xs text-muted-text sm:block">NSE Research</span>
             <button
               onClick={() => {
                 checkApi();
                 runScreening();
               }}
-              className="rounded-lg border border-[#DCE8E1] p-2 text-[#71877C] hover:bg-[#F5F8F6]"
+              className="rounded-lg border border-border-subtle p-2 text-muted-text hover:bg-surface"
               title="Refresh data"
             >
               <RefreshCw size={16} />
             </button>
-            <div className="hidden h-8 w-8 items-center justify-center rounded-full bg-slate-100 text-xs font-semibold text-[#526B61] sm:flex">
+            <div className="hidden h-8 w-8 items-center justify-center rounded-full bg-surface text-xs font-semibold text-[#526B61] sm:flex">
               ST
             </div>
           </div>
@@ -376,7 +379,7 @@ export default function Home() {
 
         <div className="mx-auto max-w-[1600px] space-y-6 p-5 md:p-8">
           {error && (
-            <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <div className="flex items-start gap-3 rounded-lg border border-red-200 bg-surface-card p-4 text-sm text-on-surface-card">
               <AlertTriangle size={18} className="mt-0.5 shrink-0" />
               <div>{error}</div>
               <button className="ml-auto" onClick={() => setError("")}>×</button>
@@ -384,7 +387,7 @@ export default function Home() {
           )}
 
           {apiStatus === "offline" && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+            <div className="rounded-lg border border-amber-200 bg-surface-card p-4 text-sm text-amber-800">
               Backend is not reachable. Start FastAPI on port 8000 to load research data.
             </div>
           )}
@@ -393,8 +396,8 @@ export default function Home() {
             <div className="space-y-6">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#1E352F]">Quantitative research dashboard</h2>
-                  <p className="mt-1 text-xs text-[#8BA79B]">
+                  <h2 className="text-sm font-semibold text-on-surface">Quantitative research dashboard</h2>
+                  <p className="mt-1 text-xs text-muted-text">
                     Screening results from the connected research engine
                   </p>
                 </div>
@@ -413,11 +416,11 @@ export default function Home() {
               <div className="grid gap-6 xl:grid-cols-3">
                 <Card title="Top-ranked NSE opportunities" subtitle="Live API response · Sorted by quantitative score" className="xl:col-span-2">
                   {loadingScreen ? (
-                    <p className="py-10 text-center text-sm text-[#8BA79B]">Screening stocks…</p>
+                    <p className="py-10 text-center text-sm text-muted-text">Screening stocks…</p>
                   ) : candidates.length ? (
                     <div className="overflow-x-auto">
                       <table className="w-full min-w-[650px] text-left text-xs">
-                        <thead className="text-[10px] uppercase tracking-wider text-[#8BA79B]">
+                        <thead className="text-[10px] uppercase tracking-wider text-muted-text">
                           <tr>
                             <th className="pb-3">Symbol</th>
                             <th className="pb-3">Score</th>
@@ -430,8 +433,8 @@ export default function Home() {
                         <tbody>
                           {candidates.slice(0, 8).map((item) => (
                             <tr key={item.symbol} className="border-t border-[#E8F0EB]">
-                              <td className="py-3 font-semibold text-[#1E352F]">
-                                <button onClick={() => openStock(item.symbol)} className="hover:text-emerald-800">
+                              <td className="py-3 font-semibold text-on-surface">
+                                <button onClick={() => openStock(item.symbol)} className="hover:text-on-surface-card">
                                   {titleSymbol(item.symbol)}
                                 </button>
                               </td>
@@ -454,7 +457,7 @@ export default function Home() {
                   <div className="space-y-4">
                     <label className="block text-xs font-medium text-[#526B61]">
                       Trading style
-                      <select value={style} onChange={(e) => setStyle(e.target.value)} className="mt-2 w-full rounded-lg border border-[#DCE8E1] bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-500">
+                      <select value={style} onChange={(e) => setStyle(e.target.value)} className="mt-2 w-full rounded-lg border border-border-subtle bg-surface-card px-3 py-2.5 text-sm outline-none focus:border-profit">
                         <option value="swing">Swing</option>
                         <option value="intraday">Intraday</option>
                         <option value="positional">Positional</option>
@@ -462,12 +465,12 @@ export default function Home() {
                     </label>
                     <label className="block text-xs font-medium text-[#526B61]">
                       Research capital (₹)
-                      <input value={capital} onChange={(e) => setCapital(e.target.value)} type="number" min="1" className="mt-2 w-full rounded-lg border border-[#DCE8E1] px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
+                      <input value={capital} onChange={(e) => setCapital(e.target.value)} type="number" min="1" className="mt-2 w-full rounded-lg border border-border-subtle px-3 py-2.5 text-sm outline-none focus:border-emerald-500" />
                     </label>
-                    <button onClick={runScreening} disabled={loadingScreen} className="w-full rounded-lg bg-[#102A27] px-4 py-3 text-sm font-semibold text-white hover:bg-[#1B443D] disabled:opacity-50">
+                    <button onClick={runScreening} disabled={loadingScreen} className="w-full rounded-lg bg-profit-bg px-4 py-3 text-sm font-semibold text-white hover:bg-profit-bg disabled:opacity-50">
                       {loadingScreen ? "Screening…" : "Run quantitative screen"}
                     </button>
-                    <p className="text-[11px] leading-5 text-[#8BA79B]">
+                    <p className="text-[11px] leading-5 text-muted-text">
                       The current data provider supplies daily historical data. Intraday analysis requires a suitable intraday data feed.
                     </p>
                   </div>
@@ -477,13 +480,13 @@ export default function Home() {
               <div className="grid gap-6 md:grid-cols-2">
                 <Card title="Live NSE prices" subtitle="WebSocket live feed · Angel One SmartAPI">
                   {liveError && (
-                    <div className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                    <div className="mb-3 rounded-lg border border-red-200 bg-surface-card p-3 text-xs text-on-surface-card">
                       {liveError}
                     </div>
                   )}
                   <div className="space-y-2">
                     {liveSubscribed.length === 0 ? (
-                      <p className="text-xs text-[#8BA79B]">
+                      <p className="text-xs text-muted-text">
                         No symbols subscribed. Live feed connects on first symbol.
                       </p>
                     ) : (
@@ -494,23 +497,23 @@ export default function Home() {
                           return (
                             <div
                               key={symbol}
-                              className="flex items-center justify-between px-3 py-2 rounded-lg border border-[#E8F0EB] bg-white text-xs"
+                              className="flex items-center justify-between px-3 py-2 rounded-lg border border-border-subtle bg-surface-card text-xs"
                             >
-                                <span className="font-semibold text-[#1E352F]">
+                                <span className="font-semibold text-on-surface">
                                   {titleSymbol(symbol)}
                                 </span>
                               <div className="flex items-center gap-2">
                                 {tick ? (
                                   <>
-                                    <span className="font-mono font-semibold text-[#142C2A]">
+                                    <span className="font-mono font-semibold text-on-surface">
                                       ₹{tick.price.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
                                     </span>
-                                    <span className="text-[10px] text-[#8BA79B]">
+                                    <span className="text-[10px] text-muted-text">
                                       {new Date(tick.updatedAt).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour12: false })}
                                     </span>
                                   </>
                                 ) : (
-                                  <span className="text-[10px] text-[#8BA79B]">—</span>
+                                  <span className="text-[10px] text-muted-text">—</span>
                                 )}
                               </div>
                             </div>
@@ -519,7 +522,7 @@ export default function Home() {
                       </div>
                     )}
                   </div>
-                  <p className="mt-3 text-[10px] text-[#8BA79B]">
+                  <p className="mt-3 text-[10px] text-muted-text">
                     {liveStatus === "connected"
                       ? "Receiving live ticks via WebSocket."
                       : liveStatus === "stale"
@@ -542,12 +545,12 @@ export default function Home() {
                 <div className="grid gap-4 lg:grid-cols-2">
                   <label className="text-xs font-medium text-[#526B61]">
                     NSE symbols
-                    <textarea value={symbols} onChange={(e) => setSymbols(e.target.value)} rows={3} className="mt-2 w-full rounded-lg border border-[#DCE8E1] p-3 text-sm outline-none focus:border-emerald-500" placeholder="RELIANCE.NS, TCS.NS, INFY.NS" />
+                    <textarea value={symbols} onChange={(e) => setSymbols(e.target.value)} rows={3} className="mt-2 w-full rounded-lg border border-border-subtle p-3 text-sm outline-none focus:border-emerald-500" placeholder="RELIANCE.NS, TCS.NS, INFY.NS" />
                   </label>
                   <div className="space-y-4">
                     <label className="block text-xs font-medium text-[#526B61]">
                       Trading style
-                      <select value={style} onChange={(e) => setStyle(e.target.value)} className="mt-2 w-full rounded-lg border border-[#DCE8E1] bg-white px-3 py-2.5 text-sm">
+                      <select value={style} onChange={(e) => setStyle(e.target.value)} className="mt-2 w-full rounded-lg border border-border-subtle bg-surface-card px-3 py-2.5 text-sm">
                         <option value="swing">Swing</option>
                         <option value="intraday">Intraday</option>
                         <option value="positional">Positional</option>
@@ -556,20 +559,20 @@ export default function Home() {
                     <div className="grid grid-cols-2 gap-3">
                       <label className="text-xs font-medium text-[#526B61]">
                         Capital (₹)
-                        <input type="number" value={capital} onChange={(e) => setCapital(e.target.value)} className="mt-2 w-full rounded-lg border border-[#DCE8E1] px-3 py-2.5 text-sm" />
+                        <input type="number" value={capital} onChange={(e) => setCapital(e.target.value)} className="mt-2 w-full rounded-lg border border-border-subtle px-3 py-2.5 text-sm" />
                       </label>
                       <label className="text-xs font-medium text-[#526B61]">
                         Minimum score
-                        <input type="number" min="0" max="100" value={minScore} onChange={(e) => setMinScore(e.target.value)} className="mt-2 w-full rounded-lg border border-[#DCE8E1] px-3 py-2.5 text-sm" />
+                        <input type="number" min="0" max="100" value={minScore} onChange={(e) => setMinScore(e.target.value)} className="mt-2 w-full rounded-lg border border-border-subtle px-3 py-2.5 text-sm" />
                       </label>
                     </div>
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap items-center gap-3">
-                  <button onClick={runScreening} disabled={loadingScreen} className="rounded-lg bg-[#102A27] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1B443D] disabled:opacity-50">
+                  <button onClick={runScreening} disabled={loadingScreen} className="rounded-lg bg-profit-bg px-5 py-2.5 text-sm font-semibold text-white hover:bg-profit-bg disabled:opacity-50">
                     {loadingScreen ? "Screening…" : "Run screener"}
                   </button>
-                  <button onClick={() => { setSymbols(defaultSymbols.join(", ")); setMinScore("0"); setSearch(""); setDirectionFilter("all"); }} className="rounded-lg border border-[#DCE8E1] px-5 py-2.5 text-sm text-[#526B61] hover:bg-[#F5F8F6]">
+                  <button onClick={() => { setSymbols(defaultSymbols.join(", ")); setMinScore("0"); setSearch(""); setDirectionFilter("all"); }} className="rounded-lg border border-border-subtle px-5 py-2.5 text-sm text-[#526B61] hover:bg-surface">
                     Reset filters
                   </button>
                 </div>
@@ -584,21 +587,21 @@ export default function Home() {
               <Card title="Screening results" subtitle="Values shown only when returned by the quantitative API">
                 <div className="mb-4 flex flex-wrap gap-3">
                   <div className="relative min-w-48 flex-1">
-                    <Search size={15} className="absolute left-3 top-3 text-[#8BA79B]" />
-                    <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search symbol…" className="w-full rounded-lg border border-[#DCE8E1] py-2.5 pl-9 pr-3 text-sm" />
+                    <Search size={15} className="absolute left-3 top-3 text-muted-text" />
+                    <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search symbol…" className="w-full rounded-lg border border-border-subtle py-2.5 pl-9 pr-3 text-sm" />
                   </div>
-                  <select value={directionFilter} onChange={(e) => setDirectionFilter(e.target.value)} className="rounded-lg border border-[#DCE8E1] bg-white px-3 py-2 text-sm">
+                  <select value={directionFilter} onChange={(e) => setDirectionFilter(e.target.value)} className="rounded-lg border border-border-subtle bg-surface-card px-3 py-2 text-sm">
                     <option value="all">All directions</option>
                     <option value="bullish">Bullish</option>
                     <option value="bearish">Bearish</option>
                     <option value="neutral">Neutral</option>
                   </select>
                 </div>
-                {loadingScreen ? <p className="py-10 text-center text-sm text-[#8BA79B]">Loading screening results…</p> :
+                {loadingScreen ? <p className="py-10 text-center text-sm text-muted-text">Loading screening results…</p> :
                   filteredCandidates.length ? (
                     <div className="overflow-x-auto">
                       <table className="w-full min-w-[750px] text-left text-xs">
-                        <thead className="text-[10px] uppercase tracking-wider text-[#8BA79B]">
+                        <thead className="text-[10px] uppercase tracking-wider text-muted-text">
                           <tr>
                             <th className="pb-3">Symbol</th>
                             <th className="pb-3">Quant score</th>
@@ -622,7 +625,7 @@ export default function Home() {
                                 <td className="py-3">{number(idea.liquidity?.relative_volume ?? ctx.liquidity?.relative_volume)}x</td>
                                 <td className="py-3"><Status good={idea.direction === "bullish"}>{idea.direction || "—"}</Status></td>
                                 <td className="py-3">
-                                  <button onClick={() => openStock(item.symbol)} className="font-semibold text-emerald-800 hover:underline">Analyse</button>
+                                  <button onClick={() => openStock(item.symbol)} className="font-semibold text-on-surface-card hover:underline">Analyse</button>
                                 </td>
                               </tr>
                             );
@@ -640,13 +643,13 @@ export default function Home() {
                     {rejected.map((item) => (
                       <div key={item.symbol} className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8F0EB] py-3 text-xs">
                         <span className="font-semibold">{titleSymbol(item.symbol)}</span>
-                        <span className="text-[#8BA79B]">{item.screening_rejection_reason || item.decision || "Not eligible"}</span>
+                        <span className="text-muted-text">{item.screening_rejection_reason || item.decision || "Not eligible"}</span>
                       </div>
                     ))}
                   </div>
                 </Card>
               )}
-              <p className="text-[11px] text-[#8BA79B]">This screen evaluates only the symbols entered above. It does not represent a complete NSE-wide scan.</p>
+              <p className="text-[11px] text-muted-text">This screen evaluates only the symbols entered above. It does not represent a complete NSE-wide scan.</p>
             </div>
           )}
 
@@ -660,7 +663,7 @@ export default function Home() {
   onSelect={setAnalysisSymbol}
   placeholder="Search company name or NSE symbol..."
 />
-                  <button onClick={() => runAnalysis()} disabled={loadingAnalysis} className="rounded-lg bg-[#102A27] px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">
+                  <button onClick={() => runAnalysis()} disabled={loadingAnalysis} className="rounded-lg bg-profit-bg px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">
                     {loadingAnalysis ? "Analysing…" : "Run analysis"}
                   </button>
                 </div>
@@ -676,8 +679,8 @@ export default function Home() {
                   <>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <h2 className="text-xl font-semibold text-[#142C2A]">{titleSymbol(analysisData.symbol || analysisSymbol)}</h2>
-                        <p className="mt-1 text-xs text-[#8BA79B]">{analysisData.trading_style || style} research · {ctx.ohlcv?.date || "Date unavailable"}</p>
+                        <h2 className="text-xl font-semibold text-on-surface">{titleSymbol(analysisData.symbol || analysisSymbol)}</h2>
+                        <p className="mt-1 text-xs text-muted-text">{analysisData.trading_style || style} research · {ctx.ohlcv?.date || "Date unavailable"}</p>
                       </div>
                       <Status good={idea.direction === "bullish"}>{idea.direction || analysisData.decision || "No signal"}</Status>
                     </div>
@@ -703,9 +706,9 @@ export default function Home() {
                             ["Maximum planned loss", money(idea.max_loss)],
                             ["Risk / reward", idea.risk_reward_ratio ? `${number(idea.risk_reward_ratio)} : 1` : "—"],
                           ].map(([label, value]) => (
-                            <div key={label} className="rounded-lg bg-[#F5F8F6] p-4">
-                              <p className="text-xs text-[#8BA79B]">{label}</p>
-                              <p className="mt-2 text-base font-semibold text-[#1E352F]">{value}</p>
+                            <div key={label} className="rounded-lg bg-surface p-4">
+                              <p className="text-xs text-muted-text">{label}</p>
+                              <p className="mt-2 text-base font-semibold text-on-surface">{value}</p>
                             </div>
                           ))}
                         </div>
@@ -728,8 +731,8 @@ export default function Home() {
                             ["ATR 14", indicators.atr_14?.current],
                           ].map(([label, value]) => (
                             <div key={String(label)} className="flex justify-between border-b border-[#E8F0EB] pb-2 text-xs">
-                              <span className="text-[#71877C]">{label}</span>
-                              <span className="font-semibold text-[#1E352F]">{number(value)}</span>
+                              <span className="text-muted-text">{label}</span>
+                              <span className="font-semibold text-on-surface">{number(value)}</span>
                             </div>
                           ))}
                         </div>
@@ -743,20 +746,20 @@ export default function Home() {
                             const forecast = forecasts[key];
                             const valid = forecast?.available && Number.isFinite(forecast.predicted_price);
                             return (
-                              <div key={key} className="rounded-lg border border-[#DCE8E1] p-4">
-                                <p className="text-xs text-[#8BA79B]">{key.replace("_sessions", " sessions")}</p>
+                              <div key={key} className="rounded-lg border border-border-subtle p-4">
+                                <p className="text-xs text-muted-text">{key.replace("_sessions", " sessions")}</p>
                                 <p className="mt-2 text-xl font-semibold">{valid ? money(forecast.predicted_price) : "Unavailable"}</p>
                                 <p className={`mt-2 text-xs ${forecast?.predicted_return_pct >= 0 ? "text-emerald-600" : "text-red-600"}`}>
                                   {valid ? percent(forecast.predicted_return_pct) : "No estimate"}
                                 </p>
-                                <p className="mt-2 text-[10px] text-[#8BA79B]">Model: {forecast?.model || "—"}</p>
-                                <p className="mt-1 text-[10px] text-[#8BA79B]">R²: {number(forecast?.validation_metrics?.r2, 3)}</p>
+                                <p className="mt-2 text-[10px] text-muted-text">Model: {forecast?.model || "—"}</p>
+                                <p className="mt-1 text-[10px] text-muted-text">R²: {number(forecast?.validation_metrics?.r2, 3)}</p>
                               </div>
                             );
                           })}
                         </div>
                       ) : <EmptyState title="Forecasts unavailable" description="No forecast values were returned for this instrument." />}
-                      <p className="mt-4 text-[11px] leading-5 text-amber-700">
+                      <p className="mt-4 text-[11px] leading-5 text-on-surface-card">
                         Forecasts are experimental. Probability-up and uncertainty estimates are not available or calibrated in the current response.
                       </p>
                     </Card>
@@ -780,7 +783,7 @@ export default function Home() {
                         </ul>
                       </Card>
                     </div>
-                    <p className="text-[11px] text-[#8BA79B]">Chart history, intraday candles, delivery data and F&O open interest are not exposed by the current analysis API. No mock chart or fabricated values are displayed.</p>
+                    <p className="text-[11px] text-muted-text">Chart history, intraday candles, delivery data and F&O open interest are not exposed by the current analysis API. No mock chart or fabricated values are displayed.</p>
                   </>
                 );
               })() : (
@@ -801,11 +804,11 @@ export default function Home() {
                 <EmptyState title="No portfolio data source connected" description="This workspace will show open paper trades, holdings, allocation, realised and unrealised P&L, exposure, drawdown, beta and risk metrics once the portfolio and paper-trading APIs are implemented." />
               </Card>
               <Card title="Risk controls" subtitle="Risk validation from individual analysis proposals is available">
-                <div className="flex items-start gap-3 rounded-lg bg-emerald-50 p-4">
-                  <ShieldCheck size={20} className="text-emerald-700" />
+                <div className="flex items-start gap-3 rounded-lg bg-surface-card p-4">
+                  <ShieldCheck size={20} className="text-on-surface-card" />
                   <div>
-                    <p className="text-sm font-semibold text-emerald-800">Independent trade risk validation</p>
-                    <p className="mt-1 text-xs leading-5 text-emerald-700">The current analysis engine checks proposed trade risk, position weight and reward-to-risk before approving a candidate. Portfolio-level live exposure monitoring is not yet connected.</p>
+                    <p className="text-sm font-semibold text-on-surface-card">Independent trade risk validation</p>
+                    <p className="mt-1 text-xs leading-5 text-on-surface-card">The current analysis engine checks proposed trade risk, position weight and reward-to-risk before approving a candidate. Portfolio-level live exposure monitoring is not yet connected.</p>
                   </div>
                 </div>
               </Card>
@@ -822,7 +825,7 @@ export default function Home() {
   onSelect={setAnalysisSymbol}
   placeholder="Search company name or NSE symbol..."
 />
-                  <button onClick={() => runAnalysis()} disabled={loadingAnalysis} className="rounded-lg bg-[#102A27] px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">
+                  <button onClick={() => runAnalysis()} disabled={loadingAnalysis} className="rounded-lg bg-profit-bg px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">
                     {loadingAnalysis ? "Researching…" : "Generate research"}
                   </button>
                 </div>
@@ -835,12 +838,12 @@ export default function Home() {
                       <Status good={analysisData.trade_idea?.risk_validation?.approved}>{analysisData.trade_idea?.risk_validation?.status || "Unverified"}</Status>
                     </div>
                     <div className="space-y-3 text-xs">
-                      <div className="flex justify-between"><span className="text-[#71877C]">Direction</span><b>{analysisData.trade_idea?.direction || "—"}</b></div>
-                      <div className="flex justify-between"><span className="text-[#71877C]">Entry</span><b>{money(analysisData.trade_idea?.entry_price)}</b></div>
-                      <div className="flex justify-between"><span className="text-[#71877C]">Stop loss</span><b>{money(analysisData.trade_idea?.stop_loss)}</b></div>
-                      <div className="flex justify-between"><span className="text-[#71877C]">Target 1</span><b>{money(analysisData.trade_idea?.target_1)}</b></div>
-                      <div className="flex justify-between"><span className="text-[#71877C]">Quantity</span><b>{analysisData.trade_idea?.quantity ?? "—"}</b></div>
-                      <div className="flex justify-between"><span className="text-[#71877C]">Maximum loss</span><b>{money(analysisData.trade_idea?.max_loss)}</b></div>
+                      <div className="flex justify-between"><span className="text-muted-text">Direction</span><b>{analysisData.trade_idea?.direction || "—"}</b></div>
+                      <div className="flex justify-between"><span className="text-muted-text">Entry</span><b>{money(analysisData.trade_idea?.entry_price)}</b></div>
+                      <div className="flex justify-between"><span className="text-muted-text">Stop loss</span><b>{money(analysisData.trade_idea?.stop_loss)}</b></div>
+                      <div className="flex justify-between"><span className="text-muted-text">Target 1</span><b>{money(analysisData.trade_idea?.target_1)}</b></div>
+                      <div className="flex justify-between"><span className="text-muted-text">Quantity</span><b>{analysisData.trade_idea?.quantity ?? "—"}</b></div>
+                      <div className="flex justify-between"><span className="text-muted-text">Maximum loss</span><b>{money(analysisData.trade_idea?.max_loss)}</b></div>
                     </div>
                   </Card>
                   <Card title="Research notes">
@@ -852,7 +855,7 @@ export default function Home() {
               ) : (
                 <EmptyState title="No research report generated" description="Generate a stock analysis to populate this research workspace." />
               )}
-              <p className="text-xs text-[#8BA79B]">Research proposals only. STRATIQ does not place orders or execute trades.</p>
+              <p className="text-xs text-muted-text">Research proposals only. STRATIQ does not place orders or execute trades.</p>
             </div>
           )}
 
@@ -862,7 +865,7 @@ export default function Home() {
                 <div className="grid gap-5 md:grid-cols-2">
                   <label className="text-xs font-medium text-[#526B61]">
                     Default trading style
-                    <select value={style} onChange={(e) => setStyle(e.target.value)} className="mt-2 w-full rounded-lg border border-[#DCE8E1] bg-white px-3 py-3 text-sm">
+                    <select value={style} onChange={(e) => setStyle(e.target.value)} className="mt-2 w-full rounded-lg border border-border-subtle bg-surface-card px-3 py-3 text-sm">
                       <option value="swing">Swing</option>
                       <option value="intraday">Intraday</option>
                       <option value="positional">Positional</option>
@@ -870,30 +873,30 @@ export default function Home() {
                   </label>
                   <label className="text-xs font-medium text-[#526B61]">
                     Default research capital (₹)
-                    <input type="number" value={capital} onChange={(e) => setCapital(e.target.value)} className="mt-2 w-full rounded-lg border border-[#DCE8E1] px-3 py-3 text-sm" />
+                    <input type="number" value={capital} onChange={(e) => setCapital(e.target.value)} className="mt-2 w-full rounded-lg border border-border-subtle px-3 py-3 text-sm" />
                   </label>
                 </div>
-                <button onClick={() => setError("Settings are applied to this session. Persistent user settings are not implemented yet.")} className="mt-5 rounded-lg bg-[#102A27] px-5 py-2.5 text-sm font-semibold text-white">Apply settings</button>
+                <button onClick={() => setError("Settings are applied to this session. Persistent user settings are not implemented yet.")} className="mt-5 rounded-lg bg-profit-bg px-5 py-2.5 text-sm font-semibold text-white">Apply settings</button>
               </Card>
               <Card title="Data provider & system status">
                 <div className="space-y-4 text-xs">
-                  <div className="flex items-center justify-between border-b border-[#E8F0EB] pb-3"><span className="text-[#71877C]">Backend API</span><Status good={apiStatus === "online"}>{apiStatus}</Status></div>
-                  <div className="flex items-center justify-between border-b border-[#E8F0EB] pb-3"><span className="text-[#71877C]">Historical market data</span><span className="font-medium">Yahoo Finance provider</span></div>
-                  <div className="flex items-center justify-between border-b border-[#E8F0EB] pb-3"><span className="text-[#71877C]">Data frequency</span><span className="font-medium">Daily historical candles</span></div>
-                  <div className="flex items-center justify-between border-b border-[#E8F0EB] pb-3"><span className="text-[#71877C]">Order execution</span><span className="font-medium">Disabled</span></div>
-                  <div className="flex items-center justify-between"><span className="text-[#71877C]">Application mode</span><span className="font-medium">Research only</span></div>
+                  <div className="flex items-center justify-between border-b border-[#E8F0EB] pb-3"><span className="text-muted-text">Backend API</span><Status good={apiStatus === "online"}>{apiStatus}</Status></div>
+                  <div className="flex items-center justify-between border-b border-[#E8F0EB] pb-3"><span className="text-muted-text">Historical market data</span><span className="font-medium">Yahoo Finance provider</span></div>
+                  <div className="flex items-center justify-between border-b border-[#E8F0EB] pb-3"><span className="text-muted-text">Data frequency</span><span className="font-medium">Daily historical candles</span></div>
+                  <div className="flex items-center justify-between border-b border-[#E8F0EB] pb-3"><span className="text-muted-text">Order execution</span><span className="font-medium">Disabled</span></div>
+                  <div className="flex items-center justify-between"><span className="text-muted-text">Application mode</span><span className="font-medium">Research only</span></div>
                 </div>
               </Card>
               <Card title="About STRATIQ">
-                <p className="text-lg font-bold tracking-[0.15em] text-[#142C2A]">STRATIQ</p>
-                <p className="mt-1 text-xs text-[#71877C]">Quantitative Research Terminal</p>
+                <p className="text-lg font-bold tracking-[0.15em] text-on-surface">STRATIQ</p>
+                <p className="mt-1 text-xs text-muted-text">Quantitative Research Terminal</p>
                 <p className="mt-4 text-sm text-[#526B61]">Measure. Model. Decide.</p>
-                <p className="mt-3 text-xs leading-5 text-[#8BA79B]">A quantitative research platform for screening, analysing and evaluating NSE stock opportunities. All forecasts are estimates, not guarantees. No investment decision should rely solely on this platform.</p>
+                <p className="mt-3 text-xs leading-5 text-muted-text">A quantitative research platform for screening, analysing and evaluating NSE stock opportunities. All forecasts are estimates, not guarantees. No investment decision should rely solely on this platform.</p>
               </Card>
             </div>
           )}
 
-          <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE8E1] pt-5 text-[10px] text-[#8BA79B]">
+          <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-border-subtle pt-5 text-[10px] text-muted-text">
             <span>STRATIQ · Quantitative Research Terminal</span>
             <span>Research only · No order execution · Forecasts are experimental</span>
           </footer>

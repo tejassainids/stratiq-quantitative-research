@@ -10,11 +10,15 @@ Market data only. No order execution. Not coupled to the frontend.
 
 from __future__ import annotations
 
+import logging
 import threading
 from typing import Callable, Optional
 
 from src.data.angelone_websocket import AngelOneWebSocket
 from src.data.provider_factory import create_provider
+
+
+logger = logging.getLogger("stratiq.live_market_service")
 
 
 class LiveMarketDataError(Exception):
@@ -153,12 +157,21 @@ class LiveMarketService:
             instrument_resolver=_resolve_symbol,
         )
 
-    def start_stream(self, wait_timeout: float = 10.0) -> None:
-        """Connect to the Angel One WebSocket LTP feed."""
+    def start_stream(self, wait_timeout: float = 30.0) -> None:
+        """Connect to the Angel One WebSocket LTP feed.
+
+        Args:
+            wait_timeout: Maximum seconds to wait for the upstream WebSocket
+                to open. Increased for production networks (Render, etc.)
+                where SSL handshake and Angel One handshake may take longer.
+        """
 
         with self._ws_lock:
             if self._started and self._websocket is not None:
                 if self._websocket.is_connected():
+                    logger.debug(
+                        "Live stream already connected; skipping reconnect."
+                    )
                     return
                 self._stop_stream_locked()
 
@@ -169,9 +182,17 @@ class LiveMarketService:
         except Exception:
             with self._ws_lock:
                 self._websocket = None
+            logger.warning(
+                "Live market stream failed to connect within %s seconds. "
+                "Check Angel One credentials and network connectivity.",
+                wait_timeout,
+            )
             raise
 
         self._started = True
+        logger.info(
+            "Live market stream connected to Angel One WebSocket feed."
+        )
 
     def subscribe(self, symbols: list[str]) -> list[str]:
         """Subscribe to live LTP updates for the given symbols.
@@ -184,12 +205,12 @@ class LiveMarketService:
 
         with self._ws_lock:
             if self._websocket is None or not self._websocket.is_connected():
-                self._start_stream_locked(wait_timeout=10.0)
+                self._start_stream_locked(wait_timeout=30.0)
             websocket = self._websocket
 
         return websocket.subscribe(symbols)
 
-    def _start_stream_locked(self, wait_timeout: float = 10.0) -> None:
+    def _start_stream_locked(self, wait_timeout: float = 30.0) -> None:
         """Start the stream assuming the websocket lock is held."""
 
         if self._websocket is not None and self._websocket.is_connected():
@@ -209,6 +230,7 @@ class LiveMarketService:
                 pass
             self._websocket = None
         self._started = False
+        logger.info("Live market stream stopped.")
 
     def unsubscribe(self, symbols: list[str]) -> list[str]:
         """Unsubscribe from live LTP updates for the given symbols."""

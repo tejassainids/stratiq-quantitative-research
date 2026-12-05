@@ -1,0 +1,367 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STATIQ — Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C4A468',
+        'on-primary': '#0E0D0C',
+        'surface': '#0E0D0C',
+        'on-surface': '#F2EDE1',
+        'surface-card': '#151412',
+        'on-surface-card': '#F2EDE1',
+        'surface-elevated': '#1C1A17',
+        'on-surface-elevated': '#F2EDE1',
+        'border-subtle': '#2A2825',
+        'muted-text': '#8E8A83',
+        'profit': '#3ECF8E',
+        'profit-bg': '#0F241B',
+        'on-profit-bg': '#3ECF8E',
+        'loss': '#F46A6A',
+        'loss-bg': '#261314',
+        'on-loss-bg': '#F46A6A',
+        'gold-bg': '#241E14',
+        'on-gold-bg': '#C4A468',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'sidebar-w': '248px',
+        'header-h': '64px',
+      },
+      fontFamily: {
+        'display': ['"Playfair Display"', 'sans-serif'],
+        'headline': ['"Playfair Display"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Fixed Quiet-Luxury Sidebar -->
+    <aside class="w-full lg:w-sidebar-w lg:fixed lg:inset-y-0 lg:left-0 bg-surface-card border-b lg:border-b-0 lg:border-r border-border-subtle flex flex-col justify-between z-30">
+      <div class="p-6 flex flex-col gap-8">
+        <!-- Statiq Typographic Logo -->
+        <a href="Dashboard.html" class="flex flex-col gap-1.5 pb-5 border-b border-border-subtle">
+          <div class="inline-flex flex-col w-fit">
+            <span class="font-display text-display-lg text-on-surface leading-none" data-design-text-token="display-lg">Stati<em class="italic text-primary">q</em></span>
+            <svg viewBox="0 0 132 18" class="w-32 h-4" fill="none" aria-hidden="true">
+              <path d="M2 13 C28 13, 42 13, 52 9.5 C60 7, 66 11.5, 76 10.5 C92 9, 108 5.5, 122 3" stroke="#C4A468" stroke-width="1.8" stroke-linecap="round"></path>
+              <circle cx="124" cy="3" r="2.75" fill="#C4A468"></circle>
+            </svg>
+          </div>
+          <span class="font-label text-label-sm text-muted-text uppercase" data-design-text-token="label-sm">Measure. Model. Decide.</span>
+        </a>
+
+        <!-- Navigation -->
+        <nav aria-label="Primary navigation" class="flex flex-col gap-1">
+          <a href="../statiq-home/Home.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-muted-text hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">home</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="Dashboard.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-surface-elevated text-on-surface border-l-2 border-primary">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">dashboard</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Dashboard</span>
+          </a>
+          <a href="../statiq-screener/StockScreener.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-muted-text hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">filter_alt</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Stock Screener</span>
+          </a>
+          <a href="../statiq-analysis/StockAnalysis.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-muted-text hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">candlestick_chart</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Stock Analysis</span>
+          </a>
+          <a href="../statiq-portfolio/PortfolioRisk.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-muted-text hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">account_balance_wallet</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Portfolio &amp; Risk</span>
+          </a>
+          <a href="../statiq-research/TradeResearch.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-muted-text hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">science</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Trade Research</span>
+          </a>
+          <a href="../statiq-settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-muted-text hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-6 border-t border-border-subtle flex flex-col gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-profit" aria-hidden="true"></span>
+          <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">SmartAPI · Live</span>
+        </div>
+        <span class="font-label text-label-sm text-muted-text uppercase" data-design-text-token="label-sm">NSE / BSE Equities</span>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 lg:pl-sidebar-w flex flex-col min-w-0">
+      <!-- Top Bar: Search, NIFTY 50 Ticker, Red Kill Switch -->
+      <header class="bg-surface border-b border-border-subtle sticky top-0 z-20 h-header-h flex items-center">
+        <div class="max-w-[1440px] w-full mx-auto px-gutter-lg flex items-center justify-between gap-4">
+          <div class="relative w-full max-w-sm">
+            <span class="material-symbols-outlined text-[18px] text-muted-text absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search NSE symbol or strategy..." class="w-full pl-9 pr-4 py-1.5 rounded bg-surface-card border border-border-subtle text-body-sm text-on-surface placeholder:text-muted-text focus:outline-none focus:border-primary focus-visible:ring-2 focus-visible:ring-primary">
+          </div>
+
+          <div class="flex items-center gap-4 shrink-0">
+            <div class="hidden sm:flex items-center gap-3 px-3.5 py-1.5 rounded bg-surface-card border border-border-subtle">
+              <span class="font-label text-label-sm text-muted-text uppercase" data-design-text-token="label-sm">NIFTY 50</span>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">24,618.40</span>
+              <span class="font-mono text-mono-sm text-profit tabular-nums" data-design-text-token="mono-sm">+142.35 (+0.58%)</span>
+            </div>
+
+            <button type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-loss-bg text-on-loss-bg border border-loss/40 hover:bg-loss/20 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">power_settings_new</span>
+              <span class="font-label text-label-sm uppercase whitespace-nowrap" data-design-text-token="label-sm">Kill Switch</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Workspace -->
+      <main class="flex-1 max-w-[1440px] w-full mx-auto px-gutter-lg py-gutter-xl flex flex-col gap-gutter-lg">
+
+        <!-- Page Heading -->
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span class="font-label text-label-sm text-primary uppercase block mb-1" data-design-text-token="label-sm">Desk Overview</span>
+            <h1 class="font-display text-display-lg text-on-surface" data-design-text-token="display-lg">Portfolio &amp; Algo Execution</h1>
+          </div>
+          <span class="font-mono text-mono-sm text-muted-text tabular-nums" data-design-text-token="mono-sm">Session: 04 Dec 2026 · 15:24 IST</span>
+        </div>
+
+        <!-- Portfolio Value, Today's P&L & Index Overview -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+          <article class="bg-surface-card border border-border-subtle rounded p-5 flex flex-col justify-between gap-3">
+            <span class="font-label text-label-sm text-muted-text uppercase" data-design-text-token="label-sm">Portfolio Value</span>
+            <p class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">₹48,72,450.00</p>
+            <span class="font-mono text-mono-sm text-profit tabular-nums" data-design-text-token="mono-sm">+18.4% YTD · Margin Free ₹11.2L</span>
+          </article>
+
+          <article class="bg-surface-card border border-border-subtle rounded p-5 flex flex-col justify-between gap-3">
+            <span class="font-label text-label-sm text-muted-text uppercase" data-design-text-token="label-sm">Today&#39;s P&amp;L</span>
+            <p class="font-display text-headline-lg text-profit tabular-nums" data-design-text-token="headline-lg">+₹42,680.50</p>
+            <span class="font-mono text-mono-sm text-on-profit-bg bg-profit-bg px-2 py-0.5 rounded-sm self-start tabular-nums" data-design-text-token="mono-sm">+0.88% Intraday</span>
+          </article>
+
+          <article class="bg-surface-card border border-border-subtle rounded p-5 flex flex-col justify-between gap-3">
+            <span class="font-label text-label-sm text-muted-text uppercase" data-design-text-token="label-sm">BANKNIFTY</span>
+            <p class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">52,840.15</p>
+            <span class="font-mono text-mono-sm text-profit tabular-nums" data-design-text-token="mono-sm">+310.40 (+0.59%)</span>
+          </article>
+
+          <article class="bg-surface-card border border-border-subtle rounded p-5 flex flex-col justify-between gap-3">
+            <span class="font-label text-label-sm text-muted-text uppercase" data-design-text-token="label-sm">INDIA VIX</span>
+            <p class="font-display text-headline-lg text-on-surface tabular-nums" data-design-text-token="headline-lg">13.84</p>
+            <span class="font-mono text-mono-sm text-loss tabular-nums" data-design-text-token="mono-sm">-0.42 (-2.95%)</span>
+          </article>
+        </section>
+
+        <!-- Equity Curve (8 cols) + Active Strategies (4 cols) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-stretch">
+          <section class="xl:col-span-8 bg-surface-card border border-border-subtle rounded p-6 flex flex-col justify-between gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Cumulative Equity Curve</h2>
+                <p class="font-body text-body-sm text-muted-text" data-design-text-token="body-sm">Net realized &amp; MTM equity vs NIFTY 50 benchmark (INR Lakhs)</p>
+              </div>
+              <div class="flex items-center gap-4">
+                <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">— STATIQ</span>
+                <span class="font-mono text-mono-sm text-muted-text" data-design-text-token="mono-sm">-- NIFTY 50</span>
+              </div>
+            </div>
+
+            <div class="w-full overflow-hidden">
+              <svg viewBox="0 0 700 200" class="w-full h-52" role="img" aria-label="Portfolio equity curve">
+                <line x1="32" y1="30" x2="680" y2="30" stroke="#2A2825" stroke-width="1"></line>
+                <line x1="32" y1="80" x2="680" y2="80" stroke="#2A2825" stroke-width="1"></line>
+                <line x1="32" y1="130" x2="680" y2="130" stroke="#2A2825" stroke-width="1"></line>
+                <line x1="32" y1="175" x2="680" y2="175" stroke="#2A2825" stroke-width="1"></line>
+                <path d="M36 160 L116 152 L196 146 L276 138 L356 132 L436 124 L516 116 L596 108 L676 102" fill="none" stroke="#8E8A83" stroke-width="1.5" stroke-dasharray="4 4"></path>
+                <path d="M36 162 L116 148 L196 136 L276 140 L356 112 L436 96 L516 82 L596 58 L676 42" fill="none" stroke="#C4A468" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"></path>
+                <circle cx="676" cy="42" r="4" fill="#C4A468"></circle>
+                <text x="36" y="192" fill="#8E8A83" font-family="JetBrains Mono, monospace" font-size="10">APR</text>
+                <text x="276" y="192" fill="#8E8A83" font-family="JetBrains Mono, monospace" font-size="10">JUL</text>
+                <text x="516" y="192" fill="#8E8A83" font-family="JetBrains Mono, monospace" font-size="10">OCT</text>
+                <text x="656" y="192" fill="#C4A468" font-family="JetBrains Mono, monospace" font-size="10">DEC</text>
+              </svg>
+            </div>
+          </section>
+
+          <!-- Active Strategies -->
+          <section class="xl:col-span-4 bg-surface-card border border-border-subtle rounded p-6 flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between pb-3 border-b border-border-subtle">
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Active Strategies</h2>
+              <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">3 Running</span>
+            </div>
+
+            <div class="flex flex-col gap-3">
+              <div class="p-3.5 rounded bg-surface border border-border-subtle flex items-center justify-between gap-3">
+                <div class="flex flex-col min-w-0">
+                  <span class="text-body-md font-medium text-on-surface truncate" data-design-text-token="body-md">Momentum Breakout v4</span>
+                  <span class="font-mono text-mono-sm text-muted-text" data-design-text-token="mono-sm">NSE 100 · Swing</span>
+                </div>
+                <span class="font-mono text-mono-md text-profit tabular-nums shrink-0" data-design-text-token="mono-md">+₹28,420</span>
+              </div>
+
+              <div class="p-3.5 rounded bg-surface border border-border-subtle flex items-center justify-between gap-3">
+                <div class="flex flex-col min-w-0">
+                  <span class="text-body-md font-medium text-on-surface truncate" data-design-text-token="body-md">Mean Reversion Alpha</span>
+                  <span class="font-mono text-mono-sm text-muted-text" data-design-text-token="mono-sm">BANKNIFTY · Intraday</span>
+                </div>
+                <span class="font-mono text-mono-md text-profit tabular-nums shrink-0" data-design-text-token="mono-md">+₹16,910</span>
+              </div>
+
+              <div class="p-3.5 rounded bg-surface border border-border-subtle flex items-center justify-between gap-3">
+                <div class="flex flex-col min-w-0">
+                  <span class="text-body-md font-medium text-on-surface truncate" data-design-text-token="body-md">Vol-Crush Iron Condor</span>
+                  <span class="font-mono text-mono-sm text-muted-text" data-design-text-token="mono-sm">NIFTY Weekly</span>
+                </div>
+                <span class="font-mono text-mono-md text-loss tabular-nums shrink-0" data-design-text-token="mono-md">-₹2,650</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Open Positions (8 cols) + Top Movers (4 cols) -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-stretch">
+          <section class="xl:col-span-8 bg-surface-card border border-border-subtle rounded overflow-hidden flex flex-col">
+            <div class="px-6 py-4 border-b border-border-subtle flex items-center justify-between">
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Open Positions</h2>
+              <span class="font-mono text-mono-sm text-muted-text" data-design-text-token="mono-sm">4 Active Legs</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-border-subtle bg-surface">
+                    <th class="px-4 py-3 font-label text-label-sm text-muted-text uppercase"><span data-design-text-token="label-sm">Symbol</span></th>
+                    <th class="px-4 py-3 font-label text-label-sm text-muted-text uppercase"><span data-design-text-token="label-sm">Side</span></th>
+                    <th class="px-4 py-3 font-label text-label-sm text-muted-text uppercase text-right"><span data-design-text-token="label-sm">Qty</span></th>
+                    <th class="px-4 py-3 font-label text-label-sm text-muted-text uppercase text-right"><span data-design-text-token="label-sm">Avg Price</span></th>
+                    <th class="px-4 py-3 font-label text-label-sm text-muted-text uppercase text-right"><span data-design-text-token="label-sm">LTP</span></th>
+                    <th class="px-4 py-3 font-label text-label-sm text-muted-text uppercase text-right"><span data-design-text-token="label-sm">Unrealized P&amp;L</span></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle">
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-mono-md text-on-surface"><span data-design-text-token="mono-md">RELIANCE</span></td>
+                    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-sm bg-profit-bg text-on-profit-bg font-mono text-mono-sm" data-design-text-token="mono-sm">LONG</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">250</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-mono-md text-muted-text tabular-nums"><span data-design-text-token="mono-md">₹2,894.20</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">₹2,940.50</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-mono-md text-profit tabular-nums"><span data-design-text-token="mono-md">+₹11,575.00</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-mono-md text-on-surface"><span data-design-text-token="mono-md">TCS</span></td>
+                    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-sm bg-profit-bg text-on-profit-bg font-mono text-mono-sm" data-design-text-token="mono-sm">LONG</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">120</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-mono-md text-muted-text tabular-nums"><span data-design-text-token="mono-md">₹4,045.00</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">₹4,112.00</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-mono-md text-profit tabular-nums"><span data-design-text-token="mono-md">+₹8,040.00</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-mono-md text-on-surface"><span data-design-text-token="mono-md">HDFCBANK</span></td>
+                    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-sm bg-profit-bg text-on-profit-bg font-mono text-mono-sm" data-design-text-token="mono-sm">LONG</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">400</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-mono-md text-muted-text tabular-nums"><span data-design-text-token="mono-md">₹1,724.50</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">₹1,742.20</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-mono-md text-profit tabular-nums"><span data-design-text-token="mono-md">+₹7,080.00</span></td>
+                  </tr>
+                  <tr>
+                    <td class="px-4 py-3 font-mono text-mono-md text-on-surface"><span data-design-text-token="mono-md">TATAMOTORS</span></td>
+                    <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-sm bg-loss-bg text-on-loss-bg font-mono text-mono-sm" data-design-text-token="mono-sm">SHORT</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">300</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-mono-md text-muted-text tabular-nums"><span data-design-text-token="mono-md">₹812.00</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-mono-md text-on-surface tabular-nums"><span data-design-text-token="mono-md">₹821.50</span></td>
+                    <td class="px-4 py-3 text-right font-mono text-mono-md text-loss tabular-nums"><span data-design-text-token="mono-md">-₹2,850.00</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Top Movers -->
+          <section class="xl:col-span-4 bg-surface-card border border-border-subtle rounded p-6 flex flex-col gap-4">
+            <div class="flex items-center justify-between pb-3 border-b border-border-subtle">
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">NSE Top Movers</h2>
+              <span class="font-mono text-mono-sm text-muted-text" data-design-text-token="mono-sm">NIFTY 50</span>
+            </div>
+            <ul class="divide-y divide-border-subtle">
+              <li class="py-2.5 flex items-center justify-between">
+                <span class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">TRENT</span>
+                <span class="font-mono text-mono-md text-profit tabular-nums" data-design-text-token="mono-md">+4.12%</span>
+              </li>
+              <li class="py-2.5 flex items-center justify-between">
+                <span class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">INFY</span>
+                <span class="font-mono text-mono-md text-profit tabular-nums" data-design-text-token="mono-md">+2.84%</span>
+              </li>
+              <li class="py-2.5 flex items-center justify-between">
+                <span class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">BAJFINANCE</span>
+                <span class="font-mono text-mono-md text-profit tabular-nums" data-design-text-token="mono-md">+2.18%</span>
+              </li>
+              <li class="py-2.5 flex items-center justify-between">
+                <span class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">ASIANPAINT</span>
+                <span class="font-mono text-mono-md text-loss tabular-nums" data-design-text-token="mono-md">-1.94%</span>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

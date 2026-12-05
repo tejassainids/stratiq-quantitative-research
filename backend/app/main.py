@@ -74,6 +74,16 @@ async def lifespan(app: FastAPI):
         _live_market_service = service
         set_live_market_service(service)
         await live_market_manager.start_broadcaster()
+        logger.info(
+            "Live market service initialized successfully. "
+            "REST quotes and WebSocket streaming available."
+        )
+    else:
+        logger.warning(
+            "Live market service unavailable. REST quote and WebSocket "
+            "streaming endpoints will return 503 until initialization "
+            "succeeds."
+        )
 
     yield
 

@@ -358,13 +358,25 @@ async def live_market_websocket(
     import uuid
 
     client_id = str(uuid.uuid4())
+    logger.info(
+        "Frontend WebSocket client connecting: %s", client_id[:8]
+    )
     await manager.connect(client_id, websocket)
 
     # Ensure the service stream is running for this client.
     if not service.is_streaming():
+        logger.info(
+            "Live market stream not running; starting for client %s.",
+            client_id[:8],
+        )
         try:
-            await run_in_threadpool(service.start_stream, wait_timeout=10.0)
+            await run_in_threadpool(service.start_stream, wait_timeout=30.0)
         except Exception as exc:
+            logger.warning(
+                "Failed to start live stream for client %s: %s",
+                client_id[:8],
+                exc,
+            )
             await manager.send_error(
                 client_id, f"Failed to start live stream: {exc}"
             )
@@ -377,6 +389,11 @@ async def live_market_websocket(
         client_id,
         connected=service.is_streaming(),
         symbols=sorted(service.get_subscribed_symbols()),
+    )
+    logger.info(
+        "Frontend WebSocket client %s connected and subscribed to %d symbols.",
+        client_id[:8],
+        len(service.get_subscribed_symbols()),
     )
 
     try:
@@ -438,9 +455,11 @@ async def live_market_websocket(
                 )
 
     except WebSocketDisconnect:
-        pass
+        logger.info(
+            "Frontend WebSocket client %s disconnected.", client_id[:8]
+        )
     except Exception as exc:
-        logger.exception("WebSocket error for client %s", client_id)
+        logger.exception("WebSocket error for client %s", client_id[:8])
     finally:
         await manager.disconnect(client_id)
         try:
