@@ -10,6 +10,7 @@ import {
   Clock3, AlertTriangle, CheckCircle2, XCircle
 } from "lucide-react";
 import StockAutocomplete from "./components/stock-autocomplete";
+import { useLiveMarket } from "@/hooks/useLiveMarket";
 const API =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
 
@@ -138,6 +139,15 @@ export default function Home() {
   const [error, setError] = useState("");
 
   const [apiStatus, setApiStatus] = useState<"checking" | "online" | "offline">("checking");
+
+  // Live market data (WebSocket) for NSE symbols.
+  const liveSymbols = defaultSymbols.map((s) => s.replace(".NS", ""));
+  const {
+    status: liveStatus,
+    prices: livePrices,
+    subscribedSymbols: liveSubscribed,
+    error: liveError,
+  } = useLiveMarket(liveSymbols);
 
   const checkApi = useCallback(async () => {
     try {
@@ -314,6 +324,16 @@ export default function Home() {
             API {apiStatus === "online" ? "Connected" :
               apiStatus === "offline" ? "Disconnected" : "Checking"}
           </div>
+          <div className="mt-1 flex items-center gap-2 text-xs text-[#71877C]">
+            <span className={`h-2 w-2 rounded-full ${
+              liveStatus === "connected" ? "bg-emerald-500" :
+              liveStatus === "stale" ? "bg-amber-400" :
+              liveStatus === "connecting" ? "bg-amber-400" : "bg-red-500"
+            }`} />
+            Live Feed {liveStatus === "connected" ? "Connected" :
+              liveStatus === "stale" ? "Stale (no ticks)" :
+              liveStatus === "connecting" ? "Connecting…" : "Disconnected"}
+          </div>
           <div className="mt-3 text-[11px] text-[#8BA79B]">
             Research Only · No Execution
           </div>
@@ -455,8 +475,59 @@ export default function Home() {
               </div>
 
               <div className="grid gap-6 md:grid-cols-2">
-                <Card title="Market overview" subtitle="Market-wide feeds are not connected yet">
-                  <EmptyState title="Market data unavailable" description="Index levels, India VIX, FII/DII flows, PCR and advance/decline data will appear when dedicated market-data services are integrated." />
+                <Card title="Live NSE prices" subtitle="WebSocket live feed · Angel One SmartAPI">
+                  {liveError && (
+                    <div className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                      {liveError}
+                    </div>
+                  )}
+                  <div className="space-y-2">
+                    {liveSubscribed.length === 0 ? (
+                      <p className="text-xs text-[#8BA79B]">
+                        No symbols subscribed. Live feed connects on first symbol.
+                      </p>
+                    ) : (
+                      <div className="space-y-1">
+                        {defaultSymbols.map((symbol) => {
+                          const clean = symbol.replace(".NS", "");
+                          const tick = livePrices[clean];
+                          return (
+                            <div
+                              key={symbol}
+                              className="flex items-center justify-between px-3 py-2 rounded-lg border border-[#E8F0EB] bg-white text-xs"
+                            >
+                                <span className="font-semibold text-[#1E352F]">
+                                  {titleSymbol(symbol)}
+                                </span>
+                              <div className="flex items-center gap-2">
+                                {tick ? (
+                                  <>
+                                    <span className="font-mono font-semibold text-[#142C2A]">
+                                      ₹{tick.price.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
+                                    </span>
+                                    <span className="text-[10px] text-[#8BA79B]">
+                                      {new Date(tick.updatedAt).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour12: false })}
+                                    </span>
+                                  </>
+                                ) : (
+                                  <span className="text-[10px] text-[#8BA79B]">—</span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                  <p className="mt-3 text-[10px] text-[#8BA79B]">
+                    {liveStatus === "connected"
+                      ? "Receiving live ticks via WebSocket."
+                      : liveStatus === "stale"
+                      ? "Connected but no recent ticks (NSE may be closed)."
+                      : liveStatus === "connecting"
+                      ? "Establishing WebSocket connection…"
+                      : "Live feed disconnected. Backend must be running with Angel One credentials."}
+                  </p>
                 </Card>
                 <Card title="Portfolio telemetry" subtitle="No portfolio account is connected">
                   <EmptyState title="Portfolio data unavailable" description="Allocated capital, exposure, drawdown, beta and Sharpe ratio require portfolio positions and transaction history." />

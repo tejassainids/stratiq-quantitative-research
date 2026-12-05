@@ -54,11 +54,18 @@ class AngelOneProvider(BaseDataProvider):
 
         self.smart_api = None
         self.instruments = {}
+        self.jwt_token = None
+        self.feed_token = None
         self._login()
         self._load_instruments()
 
     def _login(self):
-        """Create an authenticated SmartAPI session."""
+        """Create an authenticated SmartAPI session.
+
+        Stores the JWT auth token and feed token returned by the login
+        response so they can be reused for market-data endpoints and the
+        SmartWebSocketV2 feed without re-authenticating.
+        """
         self.smart_api = SmartConnect(api_key=self.api_key)
 
         otp = pyotp.TOTP(self.totp_secret).now()
@@ -75,6 +82,15 @@ class AngelOneProvider(BaseDataProvider):
                 if response else "Empty authentication response"
             )
             raise ConnectionError(f"Angel One login failed: {message}")
+
+        login_data = response.get("data") or {}
+        self.jwt_token = login_data.get("jwtToken")
+        self.feed_token = login_data.get("feedToken")
+
+        if not self.jwt_token or not self.feed_token:
+            raise ConnectionError(
+                "Angel One login succeeded but JWT or feed token is missing."
+            )
 
     def _load_instruments(self):
         """Load and cache NSE equity instrument tokens."""
@@ -250,6 +266,101 @@ class AngelOneProvider(BaseDataProvider):
             raise RuntimeError("Angel One LTP request failed.")
 
         return float(response["data"]["ltp"])
+
+    def get_quotes(self, symbols: list[str]) -> dict[str, dict]:
+        """Fetch live LTP quotes for multiple symbols in one request.
+
+        Uses Angel One's market data REST endpoint. Resolves each symbol
+        through the existing NSE equity instrument master and batches the
+        tokens into a single request (max 50 symbols per request per
+        Angel One limits).
+
+        Args:
+            symbols: List of NSE equity symbols (e.g. ["RELIANCE", "TCS"]).
+
+        Returns:
+            A dict mapping each symbol to a normalized quote dict:
+            {"symbol", "exchange", "token", "last_traded_price", "timestamp"}.
+            Symbols that could not be resolved or quoted are omitted.
+
+        Raises:
+            ValueError: If the symbol list is empty.
+            RuntimeError: If the market data request fails.
+        """
+
+        if not symbols:
+            raise ValueError("At least one symbol is required.")
+
+        if len(symbols) > 50:
+            raise ValueError(
+                "Maximum of 50 symbols per quote request is supported."
+            )
+
+        exchange_tokens = []
+        resolved = {}
+
+        for symbol in symbols:
+            try:
+                instrument = self._get_instrument(symbol)
+            except ValueError:
+                continue
+
+            exchange_tokens.append({
+                "exchange": "NSE",
+                "symboltoken": instrument["token"],
+            })
+            resolved[instrument["token"]] = {
+                "symbol": symbol,
+                "exchange": "NSE",
+                "token": instrument["token"],
+            }
+
+        if not exchange_tokens:
+            return {}
+
+        if self.smart_api is None:
+            raise RuntimeError("Angel One session is not authenticated.")
+
+        response = self.smart_api.getMarketData(
+            mode=1,
+            exchangeTokens=exchange_tokens,
+        )
+
+        if not response or response.get("status") is not True:
+            message = (
+                response.get("message", "Unknown market data error")
+                if response else "Empty market data response"
+            )
+            raise RuntimeError(f"Angel One market data failed: {message}")
+
+        quotes: dict[str, dict] = {}
+
+        for item in response.get("data") or []:
+            token = str(item.get("symboltoken") or item.get("token") or "")
+            info = resolved.get(token)
+            if info is None:
+                continue
+
+            last_price = item.get("lastTradedPrice")
+            if last_price is None:
+                continue
+
+            try:
+                last_price = float(last_price)
+            except (TypeError, ValueError):
+                continue
+
+            symbol = info["symbol"]
+            quotes[symbol] = {
+                "symbol": symbol,
+                "exchange": info["exchange"],
+                "token": info["token"],
+                "last_traded_price": last_price,
+                "timestamp": item.get("exchangeTimeStamp")
+                or item.get("timestamp"),
+            }
+
+        return quotes
 
     def logout(self):
         """End the authenticated session."""

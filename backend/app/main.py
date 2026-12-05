@@ -1,12 +1,72 @@
-
 """FastAPI application entry point for STRATIQ."""
 
+import asyncio
+import logging
 import os
+from contextlib import asynccontextmanager
+from typing import Optional
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.api.routes.analysis import router as analysis_router
+from backend.app.api.routes.live_market import (
+    router as live_market_router,
+    manager as live_market_manager,
+    set_live_market_service,
+)
+
+from src.data.live_market_service import LiveMarketService
+from src.data.angelone_provider import AngelOneProvider
+
+logger = logging.getLogger("stratiq.app")
+
+_live_market_service: Optional[LiveMarketService] = None
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Initialize live market service on startup, close on shutdown."""
+
+    global _live_market_service
+
+    loop = asyncio.get_event_loop()
+    tick_queue: asyncio.Queue = asyncio.Queue()
+    live_market_manager.set_tick_queue(tick_queue)
+
+    def _on_tick(tick: dict) -> None:
+        loop.call_soon_threadsafe(tick_queue.put_nowait, tick)
+
+    def _build_service() -> LiveMarketService:
+        provider = AngelOneProvider()
+        return LiveMarketService(
+            data_provider=provider,
+            on_tick=_on_tick,
+        )
+
+    # Authentication and WebSocket setup can block; run in thread pool.
+    service = None
+    try:
+        service = await loop.run_in_executor(None, _build_service)
+    except Exception as exc:
+        logger.warning(
+            "Live market service could not be initialized: %s", exc
+        )
+
+    if service is not None:
+        _live_market_service = service
+        set_live_market_service(service)
+        await live_market_manager.start_broadcaster()
+
+    yield
+
+    # Shutdown.
+    if _live_market_service is not None:
+        try:
+            await loop.run_in_executor(None, _live_market_service.stop_stream)
+        except Exception:
+            pass
+        await live_market_manager.stop_broadcaster()
 
 
 app = FastAPI(
@@ -14,6 +74,7 @@ app = FastAPI(
     description="API for quantitative stock analysis, screening, forecasting and risk management.",
     version="1.0.0",
     telemetry={"logs": False},
+    lifespan=lifespan,
 )
 
 # Configure allowed frontend origins through environment variables.
@@ -42,6 +103,12 @@ app.include_router(
     analysis_router,
     prefix="/api/v1",
     tags=["Quantitative Analysis"],
+)
+
+app.include_router(
+    live_market_router,
+    prefix="/api/v1",
+    tags=["Live Market Data"],
 )
 
 

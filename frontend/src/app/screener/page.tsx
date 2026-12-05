@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import StockAutocomplete from "../components/stock-autocomplete";
 import Brand from "../components/brand";
+import { useLiveMarket } from "@/hooks/useLiveMarket";
 
 import {
   ArrowDown,
@@ -194,6 +195,14 @@ export default function ScreenerPage() {
     () => normalizeSymbols(symbols),
     [symbols]
   );
+
+  // Live market data (WebSocket) for selected NSE symbols.
+  const liveSymbols = selectedSymbols.map((s) => s.replace(".NS", ""));
+  const {
+    status: screenerLiveStatus,
+    prices: screenerLivePrices,
+    error: screenerLiveError,
+  } = useLiveMarket(liveSymbols);
 
   function addStock(symbol: string) {
     const normalized = symbol.toUpperCase().endsWith(".NS")
@@ -399,6 +408,18 @@ export default function ScreenerPage() {
           <div className="flex items-center gap-2 text-xs text-gray-500">
             <Database size={15} />
             Historical market data
+            <span
+              className={`ml-1 h-2 w-2 rounded-full ${
+                screenerLiveStatus === "connected"
+                  ? "bg-emerald-500"
+                  : screenerLiveStatus === "stale"
+                  ? "bg-amber-400"
+                  : screenerLiveStatus === "connecting"
+                  ? "bg-amber-400 animate-pulse"
+                  : "bg-red-500"
+              }`} 
+              title={`Live feed: ${screenerLiveStatus}`}
+            />
           </div>
         </header>
 
@@ -735,6 +756,12 @@ export default function ScreenerPage() {
                   </div>
                 </div>
 
+                {screenerLiveError && (
+                  <div className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                    {screenerLiveError}
+                  </div>
+                )}
+
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[1050px] text-left">
                     <thead className="bg-gray-50 text-[10px] uppercase tracking-wider text-gray-500">
@@ -750,6 +777,9 @@ export default function ScreenerPage() {
                         </th>
                         <th className="px-4 py-4 font-semibold">
                           Last Close
+                        </th>
+                        <th className="px-4 py-4 font-semibold">
+                          Live Price
                         </th>
                         <th className="px-4 py-4 font-semibold">
                           RSI
@@ -840,6 +870,19 @@ export default function ScreenerPage() {
                                 {formatPrice(
                                   candidate.context?.ohlcv?.close
                                 )}
+                              </td>
+
+                              <td className="px-4 py-4 text-xs font-medium tabular-nums text-gray-800">
+                                {(() => {
+                                  const clean = candidate.symbol.replace(
+                                    ".NS",
+                                    ""
+                                  );
+                                  const tick = screenerLivePrices[clean];
+                                  return tick
+                                    ? `₹${tick.price.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`
+                                    : "—";
+                                })()}
                               </td>
 
                               <td className="px-4 py-4 text-xs tabular-nums text-gray-700">
