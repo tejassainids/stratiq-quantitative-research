@@ -17,8 +17,17 @@ class DecisionEngine:
 
     SUPPORTED_STYLES = ("swing", "intraday", "positional")
 
-    def __init__(self, data_provider, config=None):
+    def __init__(self, data_provider=None, config=None):
         self.config = config
+
+        if data_provider is None:
+            # Default provider for the main application is selected via the
+            # MARKET_DATA_PROVIDER environment variable (default: ANGELONE).
+            # Explicit dependency injection is preserved when a provider is
+            # supplied directly.
+            from src.data.provider_factory import create_provider
+
+            data_provider = create_provider()
 
         self.context_builder = ContextBuilder(
             data_provider=data_provider,

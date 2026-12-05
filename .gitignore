@@ -50,11 +50,13 @@ env/
 
 # Logs
 logs/*.log
+logs/
 !logs/.gitkeep
 
 # Data (raw and processed market data is generated locally)
 data/raw/*
 data/processed/*
+data/reference/
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 
