@@ -8,7 +8,9 @@ import {
   ShieldCheck, SlidersHorizontal, TrendingUp, Wallet, RefreshCw,
   ArrowUpRight, ArrowDownRight, Menu, X, Database, FlaskConical,
   Clock3, AlertTriangle, CheckCircle2, XCircle
-} from "lucide-react";import StockAutocomplete from "./components/stock-autocomplete";
+} from "lucide-react";
+import Brand from "./components/brand";
+import StockAutocomplete from "./components/stock-autocomplete";
 import { useLiveMarket } from "@/hooks/useLiveMarket";
 const API =
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";
@@ -284,7 +286,7 @@ export default function Home() {
       }`}>
         <div className="flex h-20 items-center justify-between border-b border-[#E8F0EB] px-6">
           <div>
-            <div className="text-2xl font-bold tracking-[0.16em] text-on-surface">STRATIQ</div>
+            <Brand />
             <div className="mt-0.5 text-[9px] font-semibold tracking-[0.2em] text-muted-text">
               NSE RESEARCH TERMINAL
             </div>
