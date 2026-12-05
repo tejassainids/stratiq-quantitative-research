@@ -16,7 +16,8 @@ export type LiveFeedStatus =
   | "connecting"
   | "connected"
   | "disconnected"
-  | "stale";
+  | "stale"
+  | "market_closed";
 
 export interface LiveTick {
   symbol: string;
@@ -55,6 +56,27 @@ export function useLiveMarket(
   const lastTickTimeRef = useRef<number>(0);
   const staleCheckRef = useRef<NodeJS.Timeout | null>(null);
   const subscribedRef = useRef<Set<string>>(new Set());
+
+  // Check backend status for market closed condition
+  // Returns 'market_closed' if backend reports NSE is closed, 'connected' if streaming, null otherwise
+  const checkBackendStatus = async () => {
+    try {
+      const response = await fetch(`${API_URL}/live-market/status`, { cache: "no-store" });
+      if (!response.ok) {
+        return null;
+      }
+      const data = await response.json();
+      if (data.connected === false && data.note && data.note.includes("NSE is closed")) {
+        return "market_closed";
+      }
+      if (data.connected === true) {
+        return "connected";
+      }
+    } catch {
+      // ignored
+    }
+    return null;
+  };
 
   const clearReconnect = useCallback(() => {
     if (reconnectTimeoutRef.current) {
@@ -233,6 +255,33 @@ export function useLiveMarket(
       disconnect();
     };
   }, [connect, disconnect]);
+
+  // Periodically check backend status to detect market closed condition
+  useEffect(() => {
+    let mounted = true;
+
+    const check = async () => {
+      const backendStatus = await checkBackendStatus();
+      if (!mounted) return;
+
+      // If backend says market is closed, show market_closed
+      // Don't override if WebSocket already has a more specific state
+      if (backendStatus === "market_closed" && status !== "connected") {
+        setStatus("market_closed");
+      } else if (backendStatus === "connected" && status === "market_closed") {
+        // Market just came back, reset to disconnected so reconnect can happen
+        setStatus("disconnected");
+      }
+    };
+
+    check();
+
+    const interval = setInterval(check, 10000);
+    return () => {
+      mounted = false;
+      clearInterval(interval);
+    };
+  }, [checkBackendStatus, status]);
 
   return {
     status,

@@ -335,7 +335,8 @@ export default function Home() {
             }`} />
             Live Feed {liveStatus === "connected" ? "Connected" :
               liveStatus === "stale" ? "Stale (no ticks)" :
-              liveStatus === "connecting" ? "Connecting…" : "Disconnected"}
+              liveStatus === "connecting" ? "Connecting…" :
+              liveStatus === "market_closed" ? "Market Closed" : "Disconnected"}
           </div>
           <div className="mt-3 text-[11px] text-muted-text">
             Research Only · No Execution
