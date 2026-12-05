@@ -48,7 +48,24 @@ async def lifespan(app: FastAPI):
     service = None
     try:
         service = await loop.run_in_executor(None, _build_service)
+    except ValueError as exc:
+        # Missing Angel One credentials in environment/.env
+        logger.warning(
+            "Live market service not initialized: missing Angel One "
+            "credentials. Set ANGELONE_API_KEY, ANGELONE_CLIENT_CODE, "
+            "ANGELONE_PIN and ANGELONE_TOTP_SECRET environment variables. "
+            "Live market endpoints will return 503 until credentials are "
+            "configured."
+        )
+    except ConnectionError as exc:
+        # Angel One authentication failed (invalid credentials or network)
+        logger.warning(
+            "Live market service not initialized: Angel One authentication "
+            "failed. Verify Angel One credentials and network connectivity. "
+            "Live market endpoints will return 503."
+        )
     except Exception as exc:
+        # Any other unexpected failure (instrument download, etc.)
         logger.warning(
             "Live market service could not be initialized: %s", exc
         )
